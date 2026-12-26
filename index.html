@@ -250,6 +250,12 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
 @media (hover: none) {
   .cursor-glow { display: none; }
   .btn:active, .fcard:active, .face:active { filter: brightness(1.12); }
+  .face.is-touching {
+    --lift: 18px;
+    box-shadow: 0 26px 60px rgba(255, 95, 162, .24), 0 12px 28px rgba(0, 0, 0, .55);
+  }
+  .face.is-touching::after { opacity: 1; }
+  .face.is-touching img { transform: scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -266,7 +272,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 
   <header class="nav" id="nav">
-    <a class="brand" href="#top"><img src="logo.jpg" alt="Family Together logo"><span>Family Together</span></a>
+    <a class="brand" href="#top"><img src="FamilyTogetherWeb/public/assets/logo.jpg" alt="Family Together logo"><span>Family Together</span></a>
     <nav class="links">
       <a href="#gallery">Gallery</a>
       <a href="#memories">Memories</a>
@@ -341,7 +347,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   </main>
 
   <footer class="foot">
-    <img src="logo.jpg" alt="Family Together logo">
+    <img src="FamilyTogetherWeb/public/assets/logo.jpg" alt="Family Together logo">
     <p><b>Family Together</b><br><span>Made with ❤️ for the people we love.</span></p>
   </footer>
 
@@ -413,14 +419,13 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   };
 
   const SAMPLES = [
-    { id: 'sample-8', src: 'couple.jpg', by: 'Family', sample: true },
-    { id: 'sample-1', src: 'family-group.jpg', by: 'Family', sample: true },
-    { id: 'sample-2', src: '662926532_4567052133516911_3093851966819696992_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-3', src: '957887033_2266843470844700_2766525105261476934_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-4', src: '958280969_2351312999060393_4230529171911166451_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-5', src: '957927128_1656324937554056_5052004897273654619_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-6', src: '952324676_2700445090404630_7561102859193702768_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-7', src: '958277176_1660067355337965_3532909361639466400_n.jpg', by: 'Family', sample: true }
+    { id: 'sample-1', src: 'FamilyTogetherWeb/public/assets/family-group.jpg', by: 'Family', sample: true },
+    { id: 'sample-2', src: 'FamilyTogetherWeb/public/assets/662926532_4567052133516911_3093851966819696992_n.jpg', by: 'Family', sample: true },
+    { id: 'sample-3', src: 'FamilyTogetherWeb/public/assets/957887033_2266843470844700_2766525105261476934_n.jpg', by: 'Family', sample: true },
+    { id: 'sample-4', src: 'FamilyTogetherWeb/public/assets/958280969_2351312999060393_4230529171911166451_n.jpg', by: 'Family', sample: true },
+    { id: 'sample-5', src: 'FamilyTogetherWeb/public/assets/957927128_1656324937554056_5052004897273654619_n.jpg', by: 'Family', sample: true },
+    { id: 'sample-6', src: 'FamilyTogetherWeb/public/assets/952324676_2700445090404630_7561102859193702768_n.jpg', by: 'Family', sample: true },
+    { id: 'sample-7', src: 'FamilyTogetherWeb/public/assets/958277176_1660067355337965_3532909361639466400_n.jpg', by: 'Family', sample: true }
   ];
   let photos = [];          // real photos from the family: {id, src, by, mine}
   let backend = null;       // set when Firebase is connected
@@ -445,8 +450,9 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   function bindTilt(el, max, hitEl) {
     if (reduce) return;
     const hit = hitEl || el;
-    el.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
+    let touching = false;
+
+    const updateTilt = (e) => {
       const r = hit.getBoundingClientRect();
       const nx = (e.clientX - r.left) / r.width - 0.5;
       const ny = (e.clientY - r.top) / r.height - 0.5;
@@ -454,11 +460,30 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
       el.style.setProperty('--rx', (-ny * max * 2).toFixed(2) + 'deg');
       el.style.setProperty('--mx', ((nx + 0.5) * 100).toFixed(1) + '%');
       el.style.setProperty('--my', ((ny + 0.5) * 100).toFixed(1) + '%');
-    });
-    el.addEventListener('pointerleave', () => {
+    };
+
+    const resetTilt = () => {
+      touching = false;
+      el.classList.remove('is-touching');
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
+    };
+
+    el.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      touching = true;
+      el.classList.add('is-touching');
+      el.setPointerCapture(e.pointerId);
+      updateTilt(e);
     });
+
+    el.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' && !touching) return;
+      updateTilt(e);
+    });
+    el.addEventListener('pointerleave', resetTilt);
+    el.addEventListener('pointerup', resetTilt);
+    el.addEventListener('pointercancel', resetTilt);
   }
 
   /* ---------- hero ---------- */
@@ -743,6 +768,29 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
         cards.style.setProperty('--hx', (-16 + nx * 26).toFixed(1) + 'deg');
         cards.style.setProperty('--hy', (6 - ny * 18).toFixed(1) + 'deg');
       });
+
+      const heroCards = $('#heroCards');
+      const resetHeroTilt = () => {
+        heroCards.style.setProperty('--hx', '-16deg');
+        heroCards.style.setProperty('--hy', '6deg');
+      };
+      const updateHeroTilt = e => {
+        const r = $('#hero').getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        heroCards.style.setProperty('--hx', (-16 + nx * 26).toFixed(1) + 'deg');
+        heroCards.style.setProperty('--hy', (6 - ny * 18).toFixed(1) + 'deg');
+      };
+      heroCards.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch') return;
+        heroCards.setPointerCapture(e.pointerId);
+        updateHeroTilt(e);
+      });
+      heroCards.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') updateHeroTilt(e);
+      });
+      heroCards.addEventListener('pointerup', resetHeroTilt);
+      heroCards.addEventListener('pointercancel', resetHeroTilt);
     }
 
     $$('[data-add]').forEach(b => b.addEventListener('click', openPicker));
