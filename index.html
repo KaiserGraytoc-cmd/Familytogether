@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0716">
+<title>Family Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  <div class="grain"></div>
+</div>
+<div class="cursor-glow" id="glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img src="assets/logo.jpg" alt=""><span>Family Together</span></a>
+  <nav class="links">
+    <a href="#gallery">Gallery</a>
+    <a href="#memories">Memories</a>
+    <a href="#features">Features</a>
+  </nav>
+  <button class="btn ghost small" data-add>＋ Add photos</button>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow" id="eyebrow">Welcome home</p>
+      <h1>Family <em>Together</em></h1>
+      <p class="lead" id="lead">One private place for your family's photos, chats, games and memories.</p>
+      <div class="cta">
+        <a class="btn primary" href="#gallery">Explore our gallery</a>
+        <button class="btn ghost" data-add>Add photos</button>
+      </div>
+      <div class="scroll-hint"><span></span>Scroll</div>
+    </div>
+    <div class="hero-stage" id="stage">
+      <div class="hero-cards" id="heroCards"></div>
+    </div>
+  </section>
+
+  <!-- COLLAGE -->
+  <section class="gallery" id="gallery">
+    <div class="sec-head">
+      <p class="eyebrow">Our gallery</p>
+      <h2>Moments we <em>treasure</em></h2>
+      <p class="sub" id="gallerySub">Scroll and watch every memory land.</p>
+    </div>
+    <div class="collage" id="collage"></div>
+  </section>
+
+  <!-- 3D MEMORY RING -->
+  <section class="ring-sec" id="memories">
+    <div class="ring-sticky">
+      <div class="ring-title" id="ringTitle">
+        <p class="eyebrow">Memory ring</p>
+        <h2>Spin through <em>the years</em></h2>
+      </div>
+      <div class="ring-scene"><div class="ring" id="ring"></div></div>
+      <p class="ring-hint">Keep scrolling to rotate</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="sec-head">
+      <p class="eyebrow">Everything in one place</p>
+      <h2>Made for <em>your family</em></h2>
+    </div>
+    <div class="fgrid">
+      <button class="fcard" data-open="chat">
+        <span class="ico">💬</span><h3>Family Chat</h3>
+        <p>Messages, photos, GIFs, voice notes, videos, reactions and shared locations.</p>
+        <span class="go">Open chat →</span>
+      </button>
+      <button class="fcard" data-open="games">
+        <span class="ico">🎮</span><h3>Family Games</h3>
+        <p>Geometry Dash, Block Blast and the online Tank Arena. Beat your family's scores.</p>
+        <span class="go">Play now →</span>
+      </button>
+      <button class="fcard" data-open="ai">
+        <span class="ico">🤖</span><h3>FAM.AI</h3>
+        <p>Your family's friendly AI helper for recipes, homework, translations and ideas.</p>
+        <span class="go">Ask FAM.AI →</span>
+      </button>
+      <button class="fcard" data-add>
+        <span class="ico">📸</span><h3>Add Photos</h3>
+        <p>Upload your pictures and watch them join the collage for the whole family.</p>
+        <span class="go">Upload →</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/logo.jpg" alt="">
+  <p><b>Family Together</b><br><span>Made with ❤️ for the people we love.</span></p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lb" hidden>
+  <button class="lb-x" id="lbClose" aria-label="Close">✕</button>
+  <button class="lb-nav prev" id="lbPrev" aria-label="Previous">‹</button>
+  <figure class="lb-card" id="lbCard">
+    <img id="lbImg" alt="Family photo">
+    <figcaption id="lbCap"></figcaption>
+    <button class="btn danger small" id="lbDel" hidden>Delete</button>
+  </figure>
+  <button class="lb-nav next" id="lbNext" aria-label="Next">›</button>
+</div>
+
+<!-- JOIN -->
+<div class="modal" id="join" hidden>
+  <form class="sheet" id="joinForm">
+    <h3>Join your family</h3>
+    <p>Use the same name and family code as in the app.</p>
+    <input id="jName" type="text" placeholder="Your name" autocomplete="off" required>
+    <input id="jCode" type="text" placeholder="Family code" autocomplete="off" required>
+    <button class="btn primary" type="submit">Enter</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
