@@ -133,6 +133,19 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
 .face.add { display: grid; place-items: center; text-align: center; border: 2px dashed rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .04); }
 .face.add b { display: block; font-size: clamp(30px, 4vw, 48px); line-height: 1; color: var(--pink); }
 .face.add span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.featured-memory { display: grid; grid-template-columns: minmax(0, .95fr) 1fr; align-items: center; gap: clamp(24px, 5vw, 64px);
+  max-width: 1100px; margin: 0 auto 28px; padding: clamp(14px, 2vw, 24px); border: 1px solid rgba(255, 95, 162, .42);
+  border-radius: 28px; background: linear-gradient(120deg, rgba(255, 95, 162, .12), rgba(123, 97, 255, .12));
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .32), 0 0 45px rgba(255, 95, 162, .1); }
+.featured-memory-photo { position: relative; display: block; width: 100%; height: clamp(320px, 38vw, 440px); padding: 0;
+  overflow: hidden; border-radius: 20px; background: rgba(13, 7, 22, .55); }
+.featured-memory-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.featured-memory-badge { position: absolute; left: 14px; top: 14px; padding: 7px 12px; border-radius: 999px;
+  color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  background: rgba(13, 7, 22, .72); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(8px); }
+.featured-memory-copy { padding: 24px; }
+.featured-memory-copy h3 { font-family: var(--serif); font-size: clamp(30px, 4vw, 48px); line-height: 1.1; }
+.featured-memory-copy p:last-child { max-width: 28em; margin-top: 14px; color: var(--muted); }
 
 /* ---------- 3D memory ring (pinned scroll) ---------- */
 .ring-sec { height: 340vh; position: relative; }
@@ -207,6 +220,9 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   .s-b { grid-column: span 2; grid-row: span 1; }
   .s-c { grid-column: span 1; grid-row: span 1; }
   .s-d { grid-column: span 1; grid-row: span 2; }
+  .featured-memory { grid-template-columns: 1fr; gap: 0; margin: 0 5vw 20px; }
+  .featured-memory-photo { height: auto; aspect-ratio: 3 / 4; max-height: 480px; }
+  .featured-memory-copy { padding: 22px 10px 10px; }
 }
 @media (max-width: 600px) {
   .nav { top: max(8px, env(safe-area-inset-top)); width: calc(100% - 20px); padding: 7px 9px; gap: 8px; }
@@ -305,6 +321,17 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
         <h2>Moments we <em>treasure</em></h2>
         <p class="sub" id="gallerySub">Scroll and watch every memory land.</p>
       </div>
+      <article class="featured-memory">
+        <button class="featured-memory-photo" id="featuredMemoryImage" type="button" aria-label="Open featured family photo">
+          <img src="958277176_1660067355337965_3532909361639466400_n.jpg" alt="Featured family photo" decoding="async">
+          <span class="featured-memory-badge">Featured memory</span>
+        </button>
+        <div class="featured-memory-copy">
+          <p class="eyebrow">A special place in our gallery</p>
+          <h3>A moment to <em>keep close</em></h3>
+          <p>This family photo has a place of its own. Select it to view it up close.</p>
+        </div>
+      </article>
       <div class="collage" id="collage"></div>
     </section>
 
@@ -424,6 +451,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
     code: (qs.get('code') || store.get('ft_code') || '').trim().toLowerCase()
   };
 
+  const FEATURED_PHOTO = { id: 'sample-7', src: '958277176_1660067355337965_3532909361639466400_n.jpg', by: 'Family', sample: true };
   const SAMPLES = [
     { id: 'sample-couple', src: 'couple.jpg', by: 'Family', sample: true },
     { id: 'sample-1', src: 'family-group.jpg', by: 'Family', sample: true },
@@ -432,7 +460,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
     { id: 'sample-4', src: '958280969_2351312999060393_4230529171911166451_n.jpg', by: 'Family', sample: true },
     { id: 'sample-5', src: '957927128_1656324937554056_5052004897273654619_n.jpg', by: 'Family', sample: true },
     { id: 'sample-6', src: '952324676_2700445090404630_7561102859193702768_n.jpg', by: 'Family', sample: true },
-    { id: 'sample-7', src: '958277176_1660067355337965_3532909361639466400_n.jpg', by: 'Family', sample: true }
+    FEATURED_PHOTO
   ];
   let photos = [];          // real photos from the family: {id, src, by, mine}
   let backend = null;       // set when Firebase is connected
@@ -818,6 +846,11 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
     $('#lbPrev').addEventListener('click', () => openLb(lbIndex - 1));
     $('#lbNext').addEventListener('click', () => openLb(lbIndex + 1));
     $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
+    $('#featuredMemoryImage').addEventListener('click', () => {
+      let index = viewList.findIndex(p => p.src === FEATURED_PHOTO.src);
+      if (index === -1) index = viewList.push(FEATURED_PHOTO) - 1;
+      openLb(index);
+    });
     $('#lbDel').addEventListener('click', async () => {
       const p = viewList[lbIndex];
       if (p && backend && confirm('Delete this photo for everyone?')) {
