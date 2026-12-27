@@ -140,6 +140,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
 .ring-title { position: absolute; top: 12vh; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none; transition: opacity .2s; }
 .ring-scene { perspective: 1500px; width: 100%; height: 100%; display: grid; place-items: center; }
 .ring { position: relative; width: 0; height: 0; transform-style: preserve-3d; transform: translateY(6vh) rotateX(-7deg) rotateY(var(--a, 0deg)); }
+.ring-spin { position: relative; width: 0; height: 0; transform-style: preserve-3d; animation: ringSpin 36s linear infinite; }
+@keyframes ringSpin { to { transform: rotateY(360deg); } }
 .rcard { position: absolute; left: 0; top: 0; width: clamp(150px, 21vw, 270px); aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .22); background: #241636; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   box-shadow: 0 30px 70px rgba(0, 0, 0, .55); }
@@ -187,6 +189,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
 .sheet p { color: var(--muted); font-size: 14px; }
 .sheet input { font: inherit; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; outline: none; }
 .sheet input:focus { border-color: var(--pink); }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 100; padding: 11px 18px; border-radius: 999px; font-size: 14px;
   background: rgba(30, 20, 50, .95); border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); animation: fadeIn .2s; max-width: 90vw; text-align: center; }
 
@@ -368,7 +371,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
       <p>Use the same name and family code as in the app.</p>
       <input id="jName" type="text" placeholder="Your name" autocomplete="off" required>
       <input id="jCode" type="text" placeholder="Family code" autocomplete="off" required>
-      <button class="btn primary" type="submit">Enter</button>
+      <div class="sheet-actions">
+        <button class="btn ghost" id="joinSkip" type="button">Skip for now</button>
+        <button class="btn primary" type="submit">Enter</button>
+      </div>
     </form>
   </div>
 
@@ -599,7 +605,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
   function renderRing() {
     const ring = $('#ring');
     const n = clamp(photos.length, 8, 14);
-    ring.innerHTML = pick(n).map(p => `<div class="rcard"><img src="${p.src}" alt="" loading="lazy" decoding="async"></div>`).join('');
+    ring.innerHTML = `<div class="ring-spin">${pick(n).map(p => `<div class="rcard"><img src="${p.src}" alt="" loading="lazy" decoding="async"></div>`).join('')}</div>`;
     layoutRing();
   }
 
@@ -837,9 +843,14 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
       user.name = $('#jName').value.trim();
       user.code = $('#jCode').value.trim().toLowerCase();
       store.set('ft_name', user.name); store.set('ft_code', user.code);
+      store.set('ft_guest', '');
       $('#join').hidden = true;
       renderHero();
       connect();
+    });
+    $('#joinSkip').addEventListener('click', () => {
+      store.set('ft_guest', '1');
+      $('#join').hidden = true;
     });
 
     // soft glow that follows the mouse
@@ -853,7 +864,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 600;
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', () => { layoutRing(); onScroll(); });
 
-    if (!user.code) showJoin(); else connect();
+    if (user.code) connect();
+    else if (!store.get('ft_guest')) showJoin();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
